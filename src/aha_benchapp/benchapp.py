@@ -74,10 +74,11 @@ class BenchAppClient:
     # Writes (logged, not sent, in dry run)
 
     def create_roster_player(self, team_id: int, season_id: int, name: str, number: str) -> int:
-        data = self._mutate("scorekeeperCreateRosterPlayer", {"input": {
-            "class": "Spare", "name": name, "playerNumberDisplay": number,
-            "seasonId": season_id, "teamId": team_id, "temp": True,
-        }})
+        """An empty `number` is left out: BenchApp rejects "" as a jersey number."""
+        player = {"class": "Spare", "name": name, "seasonId": season_id, "teamId": team_id, "temp": True}
+        if number:
+            player["playerNumberDisplay"] = number
+        data = self._mutate("scorekeeperCreateRosterPlayer", {"input": player})
         return data["createRosterPlayer"]["player"]["id"] if data else next(self._fake_ids)
 
     def set_attendance(self, event_id: int, season_id: int, team_id: int, player_id: int) -> None:

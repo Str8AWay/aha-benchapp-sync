@@ -90,6 +90,13 @@ def test_create_roster_player_returns_player_id(http, client):
     }
 
 
+def test_create_roster_player_without_a_number_omits_it(http, client):
+    # AHA lists some subs with no number (game 28986).
+    http.reply({"data": {"createRosterPlayer": {"id": 78, "player": {"id": 900022}}}})
+    client.create_roster_player(1528241, 531381, "J. OShaughnessy", "")
+    assert "playerNumberDisplay" not in http.sent()["variables"]["input"]
+
+
 def test_requests_carry_auth_and_client_headers(http, client):
     http.reply(json.loads(fixture("ba_scorekeeper_event.json")))
     client.event_stats(3766427)
